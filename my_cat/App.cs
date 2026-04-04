@@ -1,7 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+
 namespace my_cat;
+
 public static class App
 {
     public static int Run(string[] args, TextReader stdin, TextWriter stdout, TextWriter stderr)
@@ -11,7 +14,7 @@ public static class App
 
         foreach (var arg in args)
         {
-            if (arg.StartsWith("-"))
+            if (arg.StartsWith("-") && arg.Length > 1)
             {
                 if (arg == "-n")
                 {
@@ -38,18 +41,19 @@ public static class App
         }
         else
         {
+            
             foreach (var file in files)
             {
                 if (!File.Exists(file))
                 {
                     stderr.WriteLine($"my_cat: {file}: No such file or directory");
-                    exitCode = 1;
+                    exitCode = 1; 
                     continue;
                 }
 
                 try
                 {
-                    using var reader = File.OpenText(file);
+                    using var reader = new StreamReader(file);
                     ProcessInput(reader, stdout, numberLines, ref lineNumber);
                 }
                 catch (Exception ex)
@@ -70,6 +74,7 @@ public static class App
         {
             if (numberLines)
             {
+                
                 writer.WriteLine($"{lineNumber,6}\t{line}");
                 lineNumber++;
             }
